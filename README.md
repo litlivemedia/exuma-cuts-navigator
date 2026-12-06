@@ -1,73 +1,47 @@
-# React + TypeScript + Vite
+# The Cut Navigator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tide, current and wind timing for the cuts of the Exuma Cays and Ragged Islands, Bahamas. A phone-first web app that installs to the home screen and keeps working offline on cached data.
 
-Currently, two official plugins are available:
+- **Live:** https://thecutnavigator.netlify.app
+- **Repo:** https://github.com/litlivemedia/exuma-cuts-navigator
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What it does
 
-## React Compiler
+| Tab | What's there | Code |
+|---|---|---|
+| Cuts | Every cut north to south with a safety badge, the next slack window, a 3-day sea-state briefing, and a detail page with tide curve, transit planner and a Report Transit form | `src/pages/ListView.tsx`, `src/components/cuts/` |
+| Map | The cuts on an OpenStreetMap base, coloured by current status | `src/pages/MapView.tsx`, `src/components/map/CutMap.tsx` |
+| Activities | Tide-dependent outings (Lazy River, Washing Machine, Rachel's Bubble Bath) with a trip planner and GPX download | `src/pages/ActivitiesView.tsx`, `src/data/activities.ts` |
+| Info | Data status, how to read the app, disclaimer | `src/pages/SettingsView.tsx` |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Where the numbers come from
 
-## Expanding the ESLint configuration
+- **Tides:** NOAA high/low predictions for Nassau (station `TEC4623`), shifted by a per-cut time offset. Offsets and cut coordinates live in `src/data/cuts.ts`; the maths is in `src/services/tideCalculator.ts`.
+- **Wind and waves:** Open-Meteo forecast and marine APIs, sampled at one central Exuma point (Warderick Wells). See `src/data/constants.ts`.
+- **Safety call:** `src/services/safetyEngine.ts` and `src/services/transitScorer.ts` combine current strength, wind-against-current and gusts. Thresholds are in `src/data/constants.ts`.
+- **Caching:** results are kept in IndexedDB (`src/services/cache.ts`) and by the service worker (`vite.config.ts`), so the last fetch is available offline.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The offsets are estimates. The app is a planning aid, never a substitute for looking at the water.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Transit reports
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The Report Transit form posts to **Netlify Forms** (form name `transit-report`). Reports appear under Forms in the Netlify dashboard, where they can be exported as CSV or sent on as email alerts.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The form is built in React, so Netlify can only see it through the hidden copy in `index.html`. **A field added to `TransitReport.tsx` must be added to that hidden form too**, or Netlify drops it.
+
+`netlify/functions/transit-report.mts` is the older log-only endpoint, kept for phones still running a cached copy of the app.
+
+## Develop
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-check, then build to dist/
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Stack: React 19, TypeScript, Vite 7, Tailwind 4, Leaflet, `vite-plugin-pwa`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Deploy
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Netlify builds the site with `npm run build` and publishes `dist/` (`netlify.toml`). App icons and the GPX tracks are served from `public/`.

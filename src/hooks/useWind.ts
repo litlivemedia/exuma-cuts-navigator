@@ -7,6 +7,7 @@ interface UseWindResult {
   wind: WindHourly[] | null
   loading: boolean
   error: string | null
+  lastFetched: Date | null
   refresh: () => void
 }
 
@@ -14,6 +15,7 @@ export function useWind(): UseWindResult {
   const [wind, setWind] = useState<WindHourly[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [lastFetched, setLastFetched] = useState<Date | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function useWind(): UseWindResult {
         const fresh = await fetchWind()
         if (!cancelled) {
           setWind(fresh)
+          setLastFetched(new Date())
           await cacheWind(fresh)
         }
       } catch (err) {
@@ -54,6 +57,7 @@ export function useWind(): UseWindResult {
     wind,
     loading,
     error,
+    lastFetched,
     refresh: () => setRefreshKey((k) => k + 1),
   }
 }

@@ -1,3 +1,6 @@
+// LEGACY (Dec 2026): the app now saves transit reports through Netlify Forms
+// (see src/components/cuts/TransitReport.tsx). This function only logs, and is
+// kept so phones still running an older cached copy of the app don't get a 404.
 import type { Context } from "@netlify/functions"
 
 export default async (req: Request, context: Context) => {

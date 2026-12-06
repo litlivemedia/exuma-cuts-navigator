@@ -30,6 +30,7 @@ export function TransitReport({ cut, onClose }: TransitReportProps) {
 
     const formData = new URLSearchParams()
     formData.append('form-name', 'transit-report')
+    formData.append('bot-field', '') // honeypot: must be present and empty
     formData.append('cutId', cut.id)
     formData.append('cutName', cut.name)
     formData.append('transitTime', transitTime)
@@ -43,7 +44,10 @@ export function TransitReport({ cut, onClose }: TransitReportProps) {
     formData.append('notes', notes)
 
     try {
-      const res = await fetch('/.netlify/functions/transit-report', {
+      // Netlify Forms: the hidden "transit-report" form in index.html registers
+      // the fields at deploy time, and a POST to the page that holds it saves the
+      // report under Forms in the Netlify dashboard (CSV export, email alerts).
+      const res = await fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formData.toString(),

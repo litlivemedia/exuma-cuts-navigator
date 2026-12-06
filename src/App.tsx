@@ -25,7 +25,7 @@ function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine)
 
   const { tides, loading: tidesLoading, error: tidesError, lastFetched: lastTideFetch, refresh: refreshTides } = useTides()
-  const { wind, loading: windLoading, error: windError, refresh: refreshWind } = useWind()
+  const { wind, loading: windLoading, error: windError, lastFetched: lastWindFetch, refresh: refreshWind } = useWind()
   const { marine, refresh: refreshMarine } = useMarine()
   const dailyForecasts = useDailyForecasts(marine, wind, now)
 
@@ -196,7 +196,7 @@ function App() {
               <SettingsView
                 onRefresh={handleRefresh}
                 lastTideFetch={lastTideFetch}
-                lastWindFetch={null}
+                lastWindFetch={lastWindFetch}
                 isOnline={isOnline}
               />
             )}
