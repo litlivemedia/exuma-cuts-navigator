@@ -31,6 +31,17 @@ The form is built in React, so Netlify can only see it through the hidden copy i
 
 `netlify/functions/transit-report.mts` is the older log-only endpoint, kept for phones still running a cached copy of the app.
 
+## Audience
+
+**Email sign-up.** The "Get updates" card on the Info tab posts to Netlify Forms (form name `updates-signup`: email, plus optional boat type and draft). Like the transit report, it has a hidden copy in `index.html` that must list every field.
+
+**Visit count.** Once a day per device the app posts a random, device-made id to `/api/visit` (`netlify/functions/visit.mts`), which writes one empty entry per device per day into the Netlify Blobs store `visits`. No cookies, no IP addresses, no accounts. Preview deploys count into `visits-preview`. Read the numbers with:
+
+```bash
+bash tools/visit-stats.sh            # today, this month, all time
+bash tools/visit-stats.sh 2026-12    # one month, day by day
+```
+
 ## Develop
 
 ```bash

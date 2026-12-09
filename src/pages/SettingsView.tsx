@@ -1,3 +1,5 @@
+import { UpdatesSignup } from '../components/common/UpdatesSignup.tsx'
+
 export function SettingsView({
   onRefresh,
   lastTideFetch,
@@ -41,6 +43,8 @@ export function SettingsView({
         </button>
       </div>
 
+      <UpdatesSignup />
+
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <h3 className="font-semibold text-slate-800">About</h3>
         <div className="text-sm text-slate-600 space-y-2">
@@ -51,6 +55,10 @@ export function SettingsView({
           <p>
             Tide predictions are based on NOAA data for Nassau with estimated time
             offsets for each cut. Wind data is from Open-Meteo.
+          </p>
+          <p>
+            The app counts visits anonymously so we can see how many boats use it.
+            It sets no cookies and stores nothing that identifies you.
           </p>
         </div>
       </div>
